@@ -4,6 +4,8 @@ const crTextureBindSettings crDefaultTextureBindSettings = { 0, {crTextureWrapMo
 
 void crDestroyTextureDescriptor ( crTextureDescriptor *Descriptor )
 	{
+	if ( Descriptor == NULL )
+		return;
 	SAFE_DEL_C ( Descriptor->Data );
 	SAFE_DEL_C ( Descriptor->TextureName );
 	}

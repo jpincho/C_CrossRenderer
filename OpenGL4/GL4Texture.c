@@ -1,6 +1,7 @@
 #include "GL4Texture.h"
 #include "GL4Internals.h"
 #include <assert.h>
+#include <math.h>
 
 // Texture creation
 // OriginPixelFormat - GL_RED, GL_RG, GL_RGB, GL_BGR, GL_RGBA, GL_BGRA, GL_RED_INTEGER, GL_RG_INTEGER, GL_RGB_INTEGER, GL_BGR_INTEGER, GL_RGBA_INTEGER, GL_BGRA_INTEGER, GL_STENCIL_INDEX, GL_DEPTH_COMPONENT, GL_DEPTH_STENCIL.
@@ -90,6 +91,9 @@ static struct StructPixelFormatData PixelFormatData[crPixelFormat_Count] =
 
 crTextureHandle crGL4CreateTexture ( const crTextureDescriptor Descriptor )
 	{
+	if ( ( Descriptor.Dimensions.x == 0 ) || ( Descriptor.Dimensions.y == 0 ) )
+		return crTextureHandle_Invalid;
+		
 	crGL4InternalTextureInfo *NewTexture = calloc ( 1, sizeof ( crGL4InternalTextureInfo ) );
 	assert ( NewTexture );
 	PointerListNode *NewNode = NULL;
@@ -102,7 +106,14 @@ crTextureHandle crGL4CreateTexture ( const crTextureDescriptor Descriptor )
 	math_uvec2_copy ( &NewTexture->Dimensions, Descriptor.Dimensions );
 	NewTexture->Mipmapped = Descriptor.Mipmapped;
 	NewTexture->Format = Descriptor.Format;
-
+	unsigned LevelCount = 1;
+	if ( Descriptor.Mipmapped )
+		{
+		unsigned LargestDimension = MAX ( Descriptor.Dimensions.x, Descriptor.Dimensions.y );
+		LevelCount = ( unsigned ) floor ( log2 ( ( double ) LargestDimension ) ) + 1;
+		if ( LevelCount < 1 )
+			LevelCount = 1;
+		}
 	if ( crGL4Information.DirectStateAccessEnabled )
 		{
 		glCreateTextures ( NewTexture->GLTextureType, 1, &NewTexture->OpenGLID );
@@ -116,9 +127,11 @@ crTextureHandle crGL4CreateTexture ( const crTextureDescriptor Descriptor )
 		if ( NewTexture->GLTextureType == GL_TEXTURE_CUBE_MAP )
 			glTextureParameteri ( NewTexture->OpenGLID, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE );
 		glTextureStorage2D ( NewTexture->OpenGLID,
-		                     1,
+		                     LevelCount,
 		                     PixelFormatData[Descriptor.Format].SizedFormat,
 		                     NewTexture->Dimensions.x, NewTexture->Dimensions.y );
+		if ( crGL4CheckError() == false )
+			goto OnError;
 		}
 	else
 		{
@@ -134,10 +147,12 @@ crTextureHandle crGL4CreateTexture ( const crTextureDescriptor Descriptor )
 		if ( NewTexture->GLTextureType == GL_TEXTURE_CUBE_MAP )
 			glTexParameteri ( NewTexture->GLTextureType, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE );
 		glTexStorage2D ( NewTexture->GLTextureType,
-		                 1,
+		                 LevelCount,
 		                 PixelFormatData[Descriptor.Format].SizedFormat,
 		                 NewTexture->Dimensions.x, NewTexture->Dimensions.y );
 		glBindTexture ( GL_TEXTURE_2D, 0 );
+		if ( crGL4CheckError() == false )
+			goto OnError;
 		}
 
 	if ( Descriptor.Format == crPixelFormat_AlphaRedGreenBlue8888 )
@@ -276,7 +291,11 @@ bool crGL4Update2DTextureRegion ( const crTextureHandle Handle, const uvec2 Lowe
 		if ( !crGL4CheckError() )
 			return false;
 		if ( TextureInformation->Mipmapped )
+			{
 			glGenerateTextureMipmap ( TextureInformation->OpenGLID );
+			if ( !crGL4CheckError() )
+				return false;
+			}
 		}
 	else
 		{
@@ -291,7 +310,11 @@ bool crGL4Update2DTextureRegion ( const crTextureHandle Handle, const uvec2 Lowe
 		if ( !crGL4CheckError() )
 			return false;
 		if ( TextureInformation->Mipmapped )
+			{
 			glGenerateMipmap ( GL_TEXTURE_2D );
+			if ( !crGL4CheckError() )
+				return false;
+			}
 		}
 
 	return true;

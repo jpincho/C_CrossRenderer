@@ -85,7 +85,10 @@ bool LoadTextureDescriptorFromFileWithSTBI ( const char *ImageFile, crTextureDes
 		crTextureWrapMode_Repeat, crTextureWrapMode_Repeat
 		};
 	if ( Descriptor->Data == NULL )
+		{
+		stbi_image_free ( Image );
 		return false;
+		}
 	memcpy ( Descriptor->Data, Image, ImageSize.x * ImageSize.y * Channels );
 	Descriptor->TextureName = strdup ( ImageFile );
 	stbi_image_free ( Image );

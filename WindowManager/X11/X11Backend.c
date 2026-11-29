@@ -80,6 +80,8 @@ crKeyCode crX11TranslateKeyCodeTocrKeyCode ( const unsigned X11KeyCode )
 	if ( KeyCodesInitialized == false )
 		{
 		Display *MainDisplay = XOpenDisplay ( 0 );
+		if ( MainDisplay == NULL )
+			return -1;
 		for ( unsigned KeyCode = 0; KeyCode < 512; ++KeyCode )
 			{
 			KeyStates[KeyCode].Key = -1;
@@ -176,6 +178,7 @@ crKeyCode crX11TranslateKeyCodeTocrKeyCode ( const unsigned X11KeyCode )
 		KeyStates[XKeysymToKeycode ( MainDisplay, XK_KP_Multiply )].Key = crKeyCode_KeyPad_Multiply;
 		KeyStates[XKeysymToKeycode ( MainDisplay, XK_KP_Subtract )].Key = crKeyCode_KeyPad_Subtract;
 		KeyCodesInitialized = true;
+		XCloseDisplay ( MainDisplay );
 		}
 
 	return KeyStates[X11KeyCode].Key;
@@ -200,15 +203,15 @@ crWindowHandle crX11CreateNewWindow ( const crRenderWindowDescriptor Descriptor 
 	WindowAttributes.border_pixel = 0;
 
 	Window NewX11WindowHandle = XCreateWindow ( CurrentDisplay,
-	    RootWindow ( CurrentDisplay, CurrentScreenID ),
-	    Descriptor.Position.x, Descriptor.Position.y,
-	    Descriptor.Size.x, Descriptor.Size.y,
-	    BorderWidth,
-	    WindowDepth,
-	    WindowClass,
-	    WindowVisual,
-	    AttributeValueMask,
-	    &WindowAttributes );
+	                            RootWindow ( CurrentDisplay, CurrentScreenID ),
+	                            Descriptor.Position.x, Descriptor.Position.y,
+	                            Descriptor.Size.x, Descriptor.Size.y,
+	                            BorderWidth,
+	                            WindowDepth,
+	                            WindowClass,
+	                            WindowVisual,
+	                            AttributeValueMask,
+	                            &WindowAttributes );
 
 	/*XSizeHints *wind_size_hints = XAllocSizeHints();
 
@@ -501,7 +504,7 @@ const char *crX11GetWindowTitle ( const crWindowHandle WindowHandle )
 	{
 	struct InternalX11WindowData *WindowData = GetInternalX11WindowDataFromcrWindowHandle ( WindowHandle );
 	if ( WindowData == NULL )
-		return false;
+		return NULL;
 
 	if ( WindowData->Title != NULL )
 		{

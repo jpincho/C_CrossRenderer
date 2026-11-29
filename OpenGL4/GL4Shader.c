@@ -234,7 +234,10 @@ crShaderHandle crGL4CreateShader ( crShaderCode NewCode )
 
 	NewShader->OpenGLID = glCreateProgram();
 	if ( crGL4CheckError() == false )
+		{
+		free ( NewShader );
 		return crShaderHandle_Invalid;
+		}
 
 	GLuint VertexShaderID = ( GLuint ) - 1, FragmentShaderID = ( GLuint ) - 1, GeometryShaderID = ( GLuint ) - 1;
 	bool VertexShaderBuilt = false, FragmentShaderBuilt = false, GeometryShaderBuilt = false;

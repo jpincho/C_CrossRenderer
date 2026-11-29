@@ -80,6 +80,7 @@ crOpenGLContext crGLXCreateContext ( const crWindowHandle WindowHandle, const cr
 		GLX_RENDER_TYPE, GLX_RGBA_BIT,
 		GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,
 		GLX_DOUBLEBUFFER, true,
+		GLX_DEPTH_SIZE, NewConfiguration.DepthBits,
 		GLX_RED_SIZE, NewConfiguration.RedBits,
 		GLX_GREEN_SIZE, NewConfiguration.GreenBits,
 		GLX_BLUE_SIZE, NewConfiguration.BlueBits,

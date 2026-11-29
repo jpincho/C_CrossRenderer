@@ -432,7 +432,8 @@ bool LoadTextureDescriptorFromFileWithKTX ( const char *ImageFile, crTextureDesc
 		return false;
 		}
 	bool LoadResult = LoadTextureFromKTXTexture ( Texture, Descriptor );
-	Descriptor->TextureName = strdup ( ImageFile );
+	if ( LoadResult == true )
+		Descriptor->TextureName = strdup ( ImageFile );
 	return LoadResult;
 	}
 
