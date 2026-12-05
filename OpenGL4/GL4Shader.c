@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <malloc.h>
 #include <Platform/ArrayUtils.h>
+#include <Platform/MemoryUtils.h>
 
 #if defined (PLATFORM_COMPILER_MSVC)
 #define strdup _strdup
@@ -150,7 +151,7 @@ static bool DetectUniformsAndAttributes ( crGL4InternalShaderInfo *ShaderInfo )
 			{
 			// First extend our array...
 			NeededUniformCapacity += UniformSize - 1;
-			if ( Memory_ReallocAndClear ( ( void ** ) &ShaderInfo->Uniforms, ShaderInfo->UniformCount * sizeof ( crGL4InternalUniformInfo ), NeededUniformCapacity * sizeof ( crGL4InternalUniformInfo ) ) == false )
+			if ( MemoryUtils_ReallocAndClear ( ( void ** ) &ShaderInfo->Uniforms, ShaderInfo->UniformCount * sizeof ( crGL4InternalUniformInfo ), NeededUniformCapacity * sizeof ( crGL4InternalUniformInfo ) ) == false )
 				goto OnError;
 
 			// Add all the elements to our shader info
@@ -181,7 +182,7 @@ static bool DetectUniformsAndAttributes ( crGL4InternalShaderInfo *ShaderInfo )
 	// Some uniforms may have been skipped due to being part of a block, so extra memory has been allocated. adjust here
 	if ( ShaderInfo->UniformCount != NeededUniformCapacity )
 		{
-		if ( Memory_ReallocAndClear ( ( void ** ) &ShaderInfo->Uniforms, ShaderInfo->UniformCount * sizeof ( crGL4InternalUniformInfo ), NeededUniformCapacity * sizeof ( crGL4InternalUniformInfo ) ) == false )
+		if ( MemoryUtils_ReallocAndClear ( ( void ** ) &ShaderInfo->Uniforms, ShaderInfo->UniformCount * sizeof ( crGL4InternalUniformInfo ), NeededUniformCapacity * sizeof ( crGL4InternalUniformInfo ) ) == false )
 			goto OnError;
 		}
 
