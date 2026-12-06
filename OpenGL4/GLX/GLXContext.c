@@ -89,9 +89,9 @@ crOpenGLContext crGLXCreateContext ( const crWindowHandle WindowHandle, const cr
 
 	int FramebufferConfigCount = 0;
 	GLXFBConfig *FramebufferConfigs = glXChooseFBConfig ( WindowData->DisplayHandle,
-	    WindowData->ScreenID,
-	    Attributes,
-	    &FramebufferConfigCount );
+	                                  WindowData->ScreenID,
+	                                  Attributes,
+	                                  &FramebufferConfigCount );
 	if ( FramebufferConfigs == NULL )
 		{
 		LOG_ERROR ( "glXChooseFBConfig failed" );

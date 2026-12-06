@@ -74,8 +74,8 @@ int main ( void )
 		return -1;
 
 	crShaderHandle ShaderHandle = crLoadShader ( DATA_PATH "/Shaders/OpenGLCore/TexturedQuadTest.vert",
-	    NULL,
-	    DATA_PATH "/Shaders/OpenGLCore/TexturedQuadTest.frag" );
+	                              NULL,
+	                              DATA_PATH "/Shaders/OpenGLCore/TexturedQuadTest.frag" );
 	if ( !ShaderHandle )
 		return -1;
 

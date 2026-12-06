@@ -93,7 +93,7 @@ crTextureHandle crGL4CreateTexture ( const crTextureDescriptor Descriptor )
 	{
 	if ( ( Descriptor.Dimensions.x == 0 ) || ( Descriptor.Dimensions.y == 0 ) )
 		return crTextureHandle_Invalid;
-		
+
 	crGL4InternalTextureInfo *NewTexture = calloc ( 1, sizeof ( crGL4InternalTextureInfo ) );
 	assert ( NewTexture );
 	PointerListNode *NewNode = NULL;
